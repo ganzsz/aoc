@@ -130,3 +130,5 @@ dmypy.json
 
 session.cookie
 input.real
+# Node
+node_modules/
