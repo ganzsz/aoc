@@ -1,5 +1,6 @@
-// Usage: npm run day -- <day> [test|real]   (default: both)
-import { existsSync, readFileSync } from 'node:fs';
+// Usage: npm run day -- <day> [test|real|test.N]   (default: all)
+// `test` runs input.test plus every input.test.N (input.test.1, input.test.2, ...).
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -14,7 +15,12 @@ if (!existsSync(join(dir, 'index.ts'))) {
 }
 
 const mod = await import(pathToFileURL(join(dir, 'index.ts')).href);
-const inputs = which ? [which] : ['test', 'real'];
+const testInputs = () =>
+  readdirSync(dir)
+    .filter((f) => /^input\.test(\.\d+)?$/.test(f))
+    .map((f) => f.slice('input.'.length))
+    .sort((a, b) => Number(a.split('.')[1] ?? 0) - Number(b.split('.')[1] ?? 0));
+const inputs = !which ? [...testInputs(), 'real'] : which === 'test' ? testInputs() : [which];
 
 for (const kind of inputs) {
   const file = join(dir, `input.${kind}`);
